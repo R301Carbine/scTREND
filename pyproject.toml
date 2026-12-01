@@ -48,3 +48,6 @@ dev = [
   "twine>=6.0",
   "ruff>=0.6",
 ]
+
+[tool.setuptools.package-data]
+sctrend = ["data/*.pt", "data/*.txt", "data/*.csv"]

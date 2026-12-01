@@ -32,10 +32,10 @@ scipy >= 1.10.1
 
 ## Installation
 
-You can install scTREND via pip:
+Install this checkout to use the bundled melanoma example:
 
-```python
-!pip install sctrend
+```bash
+python -m pip install .
 ```
 
 ## Application example
@@ -46,28 +46,11 @@ You can install scTREND via pip:
 - `workflow.run_scTREND`: Runs the scTREND workflow, including model training and estimation of time- and condition-dependent hazard coefficients.
 
 ### Running scTREND
-In this tutorial, we present an application of scTREND using a melanoma single-cell RNA-seq dataset (GSE115978) together with a bulk RNA-seq dataset from TCGA-SKCM.
-NRAS mutation status is incorporated as a driver condition, and the survival time axis is discretized into two time intervals.
-Under this setting, both the coefficients shared across all patients and the coefficients specific to NRAS-mutant patients can be visualized as shown below.
+The [melanoma notebook](tutolial/Tutolial_scTREND.ipynb) loads one trained DNAH5 model and computes cell coefficients for the 7,186 GSE115978 reference cells. Run the notebook from the cloned repository. It downloads the public reference counts and annotations on first use. The model weights, ordered list of 5,000 genes, and fixed UMAP coordinates are included in the package.
 
-```python
-driver_genes = ["NRAS"]
-edges = [...]  # time bin edges used in training
-sc_adata, bulk_adata = workflow.scTREND_preprocess(sc_adata, bulk_adata,
-     per=0.01, n_top_genes=5000, highly_variable="bulk", driver_genes=driver_genes)
-driver_bulk_adata = bulk_adata[:, bulk_adata.var_names.isin(driver_genes)]
-driver_bulk_adata.layers["SNV"] = ...  # samples × driver_genes (0:wild-type 1:mutated)
-sc_adata, bulk_adata, model_params_dict, spatial_adata, exp = workflow.run_scTREND(
-     sc_adata, bulk_adata,
-     param_save_path="scTREND.pt",
-     warm_path=None,
-     epoch=10000,
-     batch_key="samples",
-     driver_genes=driver_genes,
-     driver_bulk_adata=driver_bulk_adata,
-     edges=edges
-)
-```
+The example uses patient split 0 from the full-reference TCGA-SKCM analysis. The expression model used all 459 patients. The hazard model used 235 patients for training, 112 for validation, and 112 for testing. The validation-selected fit used λβ = 0 and λγ = 1,000. The scaled survival-time intervals are [0, 0.5) and [0.5, 5].
+
+A patient is DNAH5-positive if the matched specimen has a qualifying variant under the GDC nine-class nonsilent definition (223 patients). The remaining 236 had no recorded qualifying variant. The maps show the shared cell coefficient β and the additional coefficient γ for a DNAH5-positive patient. That patient's cell coefficient is β + γ.
 
 <p align="center">
   <img src="SKCM_umap_celltype.png" alt="Cell type" width="1100">
@@ -78,7 +61,7 @@ sc_adata, bulk_adata, model_params_dict, spatial_adata, exp = workflow.run_scTRE
 </p>
 
 <p align="center">
-  <img src="umap_gamma_NRAS_per_bin.png" alt="NRAS-specific contribution (gamma)" width="1100">
+  <img src="umap_gamma_DNAH5_per_bin.png" alt="DNAH5-specific contribution (gamma)" width="1100">
 </p>
 
 
